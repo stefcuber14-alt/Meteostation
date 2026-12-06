@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef4ff">
+<title>MeteoStation — погода и метеорология</title>
+<style>
+:root{color-scheme:light;--bg:#edf3fb;--panel:rgba(255,255,255,.82);--panel2:#fff;--text:#17243a;--muted:#66758d;--line:rgba(38,65,104,.12);--accent:#2878e8;--accent2:#65a7ff;--shadow:0 12px 35px rgba(37,65,105,.09);--good:#169b78}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 15% 0%,#dcecff 0,transparent 34%),var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+body.dark{color-scheme:dark;--bg:#0b1220;--panel:rgba(22,33,53,.88);--panel2:#17243a;--text:#edf4ff;--muted:#9cabc2;--line:rgba(190,211,245,.12);--accent:#70aaff;--accent2:#477fd1;--shadow:0 14px 38px rgba(0,0,0,.24);background:radial-gradient(circle at 15% 0%,#172b4c 0,transparent 36%),var(--bg)}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;padding:22px 18px 48px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.16rem;letter-spacing:-.03em}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2878e8,#6bb8ff);color:white;font-size:23px;box-shadow:0 8px 18px #2878e844}.top-actions{display:flex;gap:9px}.icon-btn,.ghost-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:13px;padding:10px 13px;backdrop-filter:blur(14px)}.icon-btn{width:43px;height:43px;font-size:18px}.searchbar{display:flex;gap:9px;margin-bottom:18px}.search-wrap{position:relative;flex:1}.search-wrap input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);outline:none}.search-wrap input:focus{border-color:var(--accent)}.primary{border:0;border-radius:14px;padding:0 18px;background:var(--accent);color:white;font-weight:700}.primary:disabled{opacity:.55;cursor:wait}.status{color:var(--muted);font-size:.88rem;margin:0 2px 18px;min-height:20px}.hero{border-radius:25px;padding:25px;background:linear-gradient(125deg,#246bd2,#398eea 55%,#74b9f4);color:white;box-shadow:0 18px 40px #2878e833;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff25;border-radius:50%;right:-65px;top:-120px;box-shadow:0 0 0 35px #ffffff0d,0 0 0 75px #ffffff0a}.hero-head{display:flex;justify-content:space-between;gap:15px;position:relative;z-index:1}.place{font-size:1.15rem;font-weight:750}.date{opacity:.82;font-size:.88rem;margin-top:4px}.hero-main{display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1;margin-top:22px}.temp{font-size:clamp(4rem,12vw,6.7rem);font-weight:750;letter-spacing:-.08em;line-height:1}.condition{font-size:1.08rem;font-weight:650;margin-top:7px}.feels{opacity:.85;margin-top:7px;font-size:.9rem}.weather-icon{font-size:clamp(4rem,10vw,6rem);filter:drop-shadow(0 8px 12px #163c6a55)}.hero-foot{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;padding-top:17px;border-top:1px solid #ffffff40;position:relative;z-index:1}.hero-foot span{font-size:.87rem;opacity:.95}.section-title{font-size:1.08rem;font-weight:800;margin:25px 2px 12px;letter-spacing:-.02em}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(14px);min-width:0}.metric-label{color:var(--muted);font-size:.82rem;display:flex;align-items:center;gap:7px}.metric-value{font-size:1.45rem;font-weight:780;margin-top:10px;letter-spacing:-.04em}.metric-note{font-size:.78rem;color:var(--muted);margin-top:5px}.hourly{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:thin}.hour{flex:0 0 88px;text-align:center;padding:13px 8px}.hour-time{font-size:.78rem;color:var(--muted)}.hour-icon{font-size:1.5rem;margin:9px 0}.hour-temp{font-weight:750}.hour-rain{font-size:.74rem;color:var(--accent);margin-top:6px}.days{display:grid;gap:8px}.day{display:grid;grid-template-columns:1.1fr 40px 1fr 75px;align-items:center;gap:10px;padding:12px 14px}.day-name{font-weight:650}.day-icon{text-align:center;font-size:1.35rem}.range{height:7px;background:var(--line);border-radius:10px;overflow:hidden}.range>i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#73b9ff,#f4b65b)}.day-temps{text-align:right;font-size:.86rem;font-weight:650}.details{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.detail{padding:14px}.detail strong{display:block;font-size:1.1rem;margin-top:7px}.detail small{color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:25px}.footer a{color:var(--accent)}.modal-back{position:fixed;inset:0;background:#07101f88;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-back.show{display:flex}.modal{width:min(440px,100%);background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}.modal h2{margin:0 0 6px}.modal p{color:var(--muted);font-size:.9rem}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-bottom:1px solid var(--line)}.setting-row:last-of-type{border:0}.setting-row small{display:block;color:var(--muted);margin-top:3px}.select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:9px;max-width:155px}.close-row{display:flex;justify-content:flex-end;margin-top:16px}.error{color:#d65b5b}.loading{opacity:.65}.hidden{display:none!important}.alert-item{padding:10px 12px;border-radius:12px;background:var(--bg);margin-top:7px;line-height:1.4}.alert-item strong{display:block;margin-bottom:3px}.alert-item.warn{border-left:4px solid #e6a23c}.alert-item.danger{border-left:4px solid #d94d4d}.assistant-question{padding:8px 10px;font-size:.82rem}
+@media(max-width:720px){.app{padding:16px 13px 35px}.grid{grid-template-columns:repeat(2,1fr)}.details{grid-template-columns:repeat(2,1fr)}.hero{padding:21px}.hero-foot{gap:12px}.day{grid-template-columns:1fr 32px 1fr 65px;padding:11px 9px}.topbar{margin-bottom:17px}}
+@media(max-width:390px){.brand{font-size:1rem}.searchbar{gap:6px}.primary{padding:0 12px}.hero-foot span{font-size:.78rem}.card{padding:13px}.metric-value{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">☀</div><span>MeteoStation</span></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="locBtn" title="Моё местоположение">⌖</button>
+      <button class="icon-btn" id="settingsBtn" title="Настройки">⚙</button>
+    </div>
+  </header>
+
+  <form class="searchbar" id="searchForm">
+    <div class="search-wrap"><input id="cityInput" placeholder="Найти город..." autocomplete="off" aria-label="Название города"></div>
+    <button class="primary" id="searchBtn">Найти</button>
+  </form>
+  <div class="status" id="status">Загружаем погоду…</div>
+
+  <section class="card hidden" id="alertsPanel" style="margin-bottom:16px;border-color:#e6a23c">
+    <div style="font-weight:800;margin-bottom:8px">⚠️ Погодные оповещения</div>
+    <div id="alertsList"></div>
+  </section>
+
+  <section class="hero">
+    <div class="hero-head"><div><div class="place" id="place">Определяем местоположение</div><div class="date" id="dateText">—</div></div><div id="dayNight" title="Состояние дня">☀️</div></div>
+    <div class="hero-main">
+      <div><div class="temp" id="temperature">—°</div><div class="condition" id="condition">Получаем данные…</div><div class="feels" id="feels">Ощущается как —</div></div>
+      <div class="weather-icon" id="weatherIcon">🌤️</div>
+    </div>
+    <div class="hero-foot"><span>💧 Влажность: <b id="heroHumidity">—</b></span><span>🌬️ Ветер: <b id="heroWind">—</b></span><span>🌧️ Осадки: <b id="heroRain">—</b></span></div>
+  </section>
+
+  <div class="section-title">Текущие показатели</div>
+  <section class="grid">
+    <div class="card"><div class="metric-label">🌡️ Температура</div><div class="metric-value" id="mTemp">—</div><div class="metric-note">На высоте 2 м</div></div>
+    <div class="card"><div class="metric-label">💧 Влажность</div><div class="metric-value" id="mHumidity">—</div><div class="metric-note">Относительная</div></div>
+    <div class="card"><div class="metric-label">🧭 Давление</div><div class="metric-value" id="mPressure">—</div><div class="metric-note">На уровне моря</div></div>
+    <div class="card"><div class="metric-label">🌬️ Порывы ветра</div><div class="metric-value" id="mGust">—</div><div class="metric-note">Максимальные порывы</div></div>
+    <div class="card"><div class="metric-label">☁️ Облачность</div><div class="metric-value" id="mCloud">—</div><div class="metric-note">Покрытие неба</div></div>
+    <div class="card"><div class="metric-label">☀️ УФ-индекс</div><div class="metric-value" id="mUv">—</div><div class="metric-note">Ультрафиолет</div></div>
+    <div class="card"><div class="metric-label">👁️ Видимость</div><div class="metric-value" id="mVisibility">—</div><div class="metric-note">Горизонтальная</div></div>
+    <div class="card"><div class="metric-label">⚡ CAPE</div><div class="metric-value" id="mCape">—</div><div class="metric-note">Потенциал конвекции</div></div>
+  </section>
+
+  <div class="section-title">Почасовой прогноз</div>
+  <section class="hourly" id="hourly"><div class="card">Загружаем прогноз…</div></section>
+
+  <div class="section-title">Прогноз на 7 дней</div>
+  <section class="days" id="days"><div class="card">Загружаем прогноз…</div></section>
+
+  <div class="section-title">Дополнительная метеорология</div>
+  <section class="details">
+    <div class="card detail"><small>🌅 Восход</small><strong id="sunrise">—</strong></div>
+    <div class="card detail"><small>🌇 Закат</small><strong id="sunset">—</strong></div>
+    <div class="card detail"><small>🌧️ Дождь сегодня</small><strong id="rainToday">—</strong></div>
+    <div class="card detail"><small>❄️ Снег сегодня</small><strong id="snowToday">—</strong></div>
+    <div class="card detail"><small>🌡️ Мин. / макс.</small><strong id="minmax">—</strong></div>
+    <div class="card detail"><small>🧭 Направление ветра</small><strong id="windDirection">—</strong></div>
+  </section>
+
+  <div class="section-title">Что надеть сегодня</div>
+  <section class="card" id="clothingCard">
+    <div style="display:flex;gap:14px;align-items:center">
+      <div style="font-size:2.5rem" id="clothingIcon">🧥</div>
+      <div><b id="clothingTitle">Подбираем одежду…</b><div class="metric-note" id="clothingText">Рекомендация будет основана на температуре, ветре и осадках.</div></div>
+    </div>
+    <div class="metric-note" id="clothingExtra" style="margin-top:12px"></div>
+  </section>
+
+  <div class="section-title">Метеоассистент</div>
+  <section class="card" id="assistantCard">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+      <div class="logo">✦</div><div><b>Meteo Assistant</b><div class="metric-note">Помощник по текущей погоде и прогнозу</div></div>
+    </div>
+    <div id="assistantReply" style="padding:13px;border-radius:13px;background:var(--bg);line-height:1.5;margin-bottom:12px">Привет! Я могу подсказать, что надеть, ожидается ли дождь и стоит ли планировать прогулку.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="ghost-btn assistant-question" data-q="Что надеть?">👕 Что надеть?</button>
+      <button class="ghost-btn assistant-question" data-q="Будет ли дождь?">🌧️ Будет ли дождь?</button>
+      <button class="ghost-btn assistant-question" data-q="Можно гулять?">🚶 Можно гулять?</button>
+      <button class="ghost-btn assistant-question" data-q="Есть ли опасная погода?">⚠️ Опасная погода?</button>
+    </div>
+    <form id="assistantForm" style="display:flex;gap:8px">
+      <input id="assistantInput" placeholder="Задай вопрос о погоде…" style="min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)">
+      <button class="primary" type="submit">Спросить</button>
+    </form>
+  </section>
+
+  <div class="footer">Погодные данные: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Бесплатное использование для некоммерческих проектов согласно условиям сервиса. Оповещения приложения — автоматические оценки прогноза, а не официальные предупреждения экстренных служб.</div>
+</div>
+
+<div class="modal-back" id="settingsModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Настройки</h2><p>Настрой внешний вид и единицы измерения.</p>
+    <div class="setting-row"><div><b>Оформление</b><small>Автоматически по восходу и закату</small></div>
+      <select class="select" id="themeSelect"><option value="auto">Автоматически</option><option value="light">Всегда светлая</option><option value="dark">Всегда тёмная</option></select>
+    </div>
+    <div class="setting-row"><div><b>Единицы температуры</b><small>Градусы</small></div>
+      <select class="select" id="unitSelect"><option value="celsius">Цельсий (°C)</option><option value="fahrenheit">Фаренгейт (°F)</option></select>
+    </div>
+    <div class="close-row"><button class="primary" id="closeSettings">Готово</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = {lat:52.52, lon:13.405, city:"Берлин", timezone:"auto", weather:null, settings:{theme:"auto",unit:"celsius"}};
+const saved = (()=>{try{return JSON.parse(localStorage.getItem("meteostation-settings")||"{}")}catch{return {}}})();
+state.settings={...state.settings,...saved};
+const currentFields="temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,visibility";
+const hourlyFields="temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,rain,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,cape,visibility";
+const dailyFields="weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,rain_sum,snowfall_sum,wind_speed_10m_max";
+function setStatus(msg,error=false){$("status").textContent=msg;$("status").classList.toggle("error",error)}
+function weatherInfo(code){if(code===0)return ["Ясно","☀️"];if([1,2].includes(code))return ["Переменная облачность","🌤️"];if(code===3)return ["Пасмурно","☁️"];if([45,48].includes(code))return ["Туман","🌫️"];if([51,53,55,56,57].includes(code))return ["Морось","🌦️"];if([61,63,65,66,67,80,81,82].includes(code))return ["Дождь","🌧️"];if([71,73,75,77,85,86].includes(code))return ["Снег","❄️"];if([95,96,99].includes(code))return ["Гроза","⛈️"];return ["Неизвестно","🌡️"]}
+function val(n,d=0){return Number.isFinite(n)?n:d}
+function fmt(n,d=0){return Number.isFinite(n)?n.toFixed(d):"—"}
+function windDir(deg){if(!Number.isFinite(deg))return "—";return ["С","СВ","В","ЮВ","Ю","ЮЗ","З","СЗ"][Math.round(deg/45)%8]}
+function timeOnly(s){return s?String(s).slice(11,16):"—"}
+function applyTheme(isDay){let mode=state.settings.theme;let dark=mode==="dark"||(mode==="auto"&&!isDay);document.body.classList.toggle("dark",dark);document.querySelector('meta[name="theme-color"]').content=dark?"#0b1220":"#eef4ff"}
+function render(data){state.weather=data;let c=data.current,h=data.hourly,d=data.daily;let info=weatherInfo(c.weather_code);let unit=state.settings.unit==="fahrenheit"?"°F":"°C";let temp=n=>state.settings.unit==="fahrenheit"?n*9/5+32:n;
+$("place").textContent=state.city;$("dateText").textContent=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",timeZone:data.timezone}).format(new Date());
+$("temperature").textContent=fmt(temp(c.temperature_2m))+"°";$("condition").textContent=info[0];$("weatherIcon").textContent=info[1];$("feels").textContent="Ощущается как "+fmt(temp(c.apparent_temperature))+"°";
+$("heroHumidity").textContent=fmt(c.relative_humidity_2m)+"%";$("heroWind").textContent=fmt(c.wind_speed_10m)+" км/ч";$("heroRain").textContent=fmt(c.precipitation)+" мм";
+$("mTemp").textContent=fmt(temp(c.temperature_2m))+" "+unit;$("mHumidity").textContent=fmt(c.relative_humidity_2m)+"%";$("mPressure").textContent=fmt(c.pressure_msl)+" гПа";$("mGust").textContent=fmt(c.wind_gusts_10m)+" км/ч";$("mCloud").textContent=fmt(c.cloud_cover)+"%";$("mUv").textContent=fmt(c.uv_index,1);$("mVisibility").textContent=Number.isFinite(c.visibility)?fmt(c.visibility/1000,1)+" км":"—";$("mCape").textContent=fmt(h.cape?.[0])+" Дж/кг";
+$("sunrise").textContent=timeOnly(d.sunrise[0]);$("sunset").textContent=timeOnly(d.sunset[0]);$("rainToday").textContent=fmt(d.rain_sum[0],1)+" мм";$("snowToday").textContent=fmt(d.snowfall_sum[0],1)+" см";$("minmax").textContent=fmt(temp(d.temperature_2m_min[0]))+"° / "+fmt(temp(d.temperature_2m_max[0]))+"°";$("windDirection").textContent=windDir(c.wind_direction_10m)+" ("+fmt(c.wind_direction_10m)+"°)";
+$("dayNight").textContent=c.is_day?"☀️":"🌙";applyTheme(c.is_day===1);
+let now=new Date(c.time);let start=h.time.findIndex(t=>new Date(t)>=now);if(start<0)start=0;
+$("hourly").innerHTML="";for(let i=start;i<Math.min(start+24,h.time.length);i++){let inf=weatherInfo(h.weather_code[i]);let el=document.createElement("div");el.className="card hour";el.innerHTML=`<div class="hour-time">${i===start?"Сейчас":timeOnly(h.time[i])}</div><div class="hour-icon">${inf[1]}</div><div class="hour-temp">${fmt(temp(h.temperature_2m[i]))}°</div><div class="hour-rain">💧 ${fmt(h.precipitation_probability[i])}%</div>`;$("hourly").append(el)}
+let min=Math.min(...d.temperature_2m_min),max=Math.max(...d.temperature_2m_max);$("days").innerHTML="";
+for(let i=0;i<d.time.length;i++){let inf=weatherInfo(d.weather_code[i]);let date=new Date(d.time[i]+"T12:00:00");let label=i===0?"Сегодня":new Intl.DateTimeFormat("ru-RU",{weekday:"short"}).format(date);let left=(d.temperature_2m_min[i]-min)/(max-min||1)*100;let width=(d.temperature_2m_max[i]-d.temperature_2m_min[i])/(max-min||1)*100;let el=document.createElement("div");el.className="card day";el.innerHTML=`<div class="day-name">${label}</div><div class="day-icon">${inf[1]}</div><div class="range"><i style="margin-left:${left}%;width:${Math.max(width,4)}%"></i></div><div class="day-temps">${fmt(temp(d.temperature_2m_min[i]))}° / ${fmt(temp(d.temperature_2m_max[i]))}°</div>`;$("days").append(el)}
+updateAlerts(data);
+updateClothing(c);
+setStatus("Данные обновлены · часовой пояс: "+data.timezone);
+}
+
+function updateAlerts(data){
+  const c=data.current,h=data.hourly,d=data.daily, alerts=[];
+  const codes=h.weather_code.slice(0,12);
+  const thunder=c.weather_code>=95 || codes.some(x=>x>=95);
+  const maxGust=Math.max(c.wind_gusts_10m||0,...h.wind_gusts_10m.slice(0,12).filter(Number.isFinite));
+  const rainNext=Math.max(0,...h.precipitation.slice(0,6).filter(Number.isFinite));
+  const cape=Math.max(capeValue(h,0),...h.cape.slice(0,12).filter(Number.isFinite));
+  const snowNext=Math.max(0,...h.snowfall.slice(0,6).filter(Number.isFinite));
+  if(thunder) alerts.push({level:"danger",title:"Гроза возможна",text:"В прогнозе есть грозовые явления. По возможности укройся в капитальном здании, избегай открытых мест и деревьев. Следи за официальными предупреждениями."});
+  if(maxGust>=70) alerts.push({level:"danger",title:"Очень сильные порывы ветра",text:"Прогнозируются порывы около "+Math.round(maxGust)+" км/ч. Будь осторожен на улице и держись подальше от деревьев и незакреплённых предметов."});
+  else if(maxGust>=50) alerts.push({level:"warn",title:"Сильный ветер",text:"Возможны порывы до "+Math.round(maxGust)+" км/ч. Учти это при прогулках и поездках."});
+  if(rainNext>=5) alerts.push({level:"warn",title:"Сильные осадки",text:"В один из ближайших часов прогнозируется около "+fmt(rainNext,1)+" мм осадков. Возьми зонт и проверь обновление прогноза."});
+  if(snowNext>=1) alerts.push({level:"warn",title:"Ожидается снег",text:"В ближайшие часы возможен снег. На дорогах и тротуарах может быть скользко."});
+  if(cape>=1000 && !thunder) alerts.push({level:"warn",title:"Условия для развития гроз",text:"CAPE около "+Math.round(cape)+" Дж/кг — атмосфера может быть неустойчивой. Это не означает, что гроза обязательно возникнет."});
+  const panel=$("alertsPanel"),list=$("alertsList");
+  if(!alerts.length){panel.classList.add("hidden");return}
+  panel.classList.remove("hidden");
+  list.innerHTML=alerts.map(a=>`<div class="alert-item ${a.level}"><strong>${a.level==="danger"?"🔴":"🟠"} ${a.title}</strong>${a.text}</div>`).join("");
+}
+function capeValue(h,i){return Number.isFinite(h.cape?.[i])?h.cape[i]:0}
+function updateClothing(c){
+  const t=c.apparent_temperature,wind=c.wind_speed_10m,rain=c.precipitation,code=c.weather_code;
+  let icon="🧥",title="Лёгкая куртка",items=[];
+  if(t<=-5){icon="🧣";title="Тёплая зимняя одежда";items=["Тёплая куртка или пуховик","Шапка, шарф и перчатки","Тёплая обувь"];}
+  else if(t<=5){icon="🧥";title="Тёплая куртка";items=["Куртка и несколько слоёв одежды","Закрытая обувь","Шарф при сильном ветре"];}
+  else if(t<=14){icon="🧥";title="Куртка или толстовка";items=["Лёгкая куртка или худи","Длинные брюки","Закрытая обувь"];}
+  else if(t<=21){icon="👕";title="Лёгкая одежда";items=["Футболка или лёгкий верх","Брюки или удобные штаны","Тонкая кофта на случай прохлады"];}
+  else{icon="🩳";title="Летняя одежда";items=["Лёгкая дышащая одежда","Головной убор на солнце","Вода при длительной прогулке"];}
+  if(wind>=30){items.push("Ветрозащитный верхний слой");}
+  if(rain>0||[51,53,55,61,63,65,80,81,82].includes(code)){items.push("Зонт или непромокаемая куртка");}
+  if([71,73,75,77,85,86].includes(code))items.push("Нескользящая водостойкая обувь");
+  $("clothingIcon").textContent=icon;$("clothingTitle").textContent=title;
+  $("clothingText").textContent="Ориентир по ощущаемой температуре: "+fmt(t)+"°C.";
+  $("clothingExtra").textContent=items.join(" · ");
+}
+function assistantAnswer(q){
+  if(!state.weather)return "Погодные данные ещё загружаются. Попробуй немного позже.";
+  const c=state.weather.current,h=state.weather.hourly,d=state.weather.daily;
+  const text=q.toLowerCase(),info=weatherInfo(c.weather_code);
+  const rain=Math.max(0,...h.precipitation.slice(0,6).filter(Number.isFinite));
+  const thunder=c.weather_code>=95||h.weather_code.slice(0,12).some(x=>x>=95);
+  const gust=Math.max(c.wind_gusts_10m||0,...h.wind_gusts_10m.slice(0,12).filter(Number.isFinite));
+  if(text.includes("надеть")||text.includes("одежд"))return $("clothingTitle").textContent+". "+$("clothingExtra").textContent+". Учитывай, что погода может измениться.";
+  if(text.includes("дожд")||text.includes("осад"))return rain>0?"В ближайшие 6 часов возможны осадки; максимальное почасовое значение в прогнозе — "+fmt(rain,1)+" мм. Лучше взять зонт.":"В ближайшие 6 часов заметных осадков в прогнозе нет.";
+  if(text.includes("опас")||text.includes("гроз"))return thunder?"Да, в прогнозе есть грозовые явления. Найди безопасное укрытие в здании и проверь официальные предупреждения DWD.":"Сейчас в ближайшем прогнозе гроза не указана. Это не гарантия безопасности — проверяй официальные предупреждения.";
+  if(text.includes("гуля")||text.includes("улиц")||text.includes("прогул"))return thunder?"Лучше отложить прогулку: прогноз показывает грозу. Проверь официальные предупреждения.":gust>=50?"На улице может быть некомфортно из-за сильных порывов ветра до "+Math.round(gust)+" км/ч.":"Сейчас "+info[0].toLowerCase()+", "+fmt(c.temperature_2m)+"°C. Для прогулки оденься по рекомендации выше и проверь осадки.";
+  if(text.includes("температур")||text.includes("тепл"))return "Сейчас "+fmt(c.temperature_2m)+"°C, ощущается как "+fmt(c.apparent_temperature)+"°C. Сегодня от "+fmt(d.temperature_2m_min[0])+" до "+fmt(d.temperature_2m_max[0])+"°C.";
+  if(text.includes("ветер"))return "Ветер "+fmt(c.wind_speed_10m)+" км/ч, направление "+windDir(c.wind_direction_10m)+", порывы до "+fmt(c.wind_gusts_10m)+" км/ч.";
+  return "Сейчас в "+state.city+": "+fmt(c.temperature_2m)+"°C, "+info[0].toLowerCase()+". Можешь спросить: «Что надеть?», «Будет ли дождь?», «Можно гулять?» или «Есть ли опасная погода?»";
+}
+document.querySelectorAll(".assistant-question").forEach(b=>b.addEventListener("click",()=>{$("assistantReply").textContent=assistantAnswer(b.dataset.q)}));
+$("assistantForm").addEventListener("submit",e=>{e.preventDefault();const q=$("assistantInput").value.trim();if(!q)return;$("assistantReply").textContent=assistantAnswer(q);$("assistantInput").value=""});
+
+async function loadWeather(){setStatus("Загружаем метеоданные…");document.body.classList.add("loading");try{let url=new URL("https://api.open-meteo.com/v1/forecast");url.search=new URLSearchParams({latitude:state.lat,longitude:state.lon,current:currentFields,hourly:hourlyFields,daily:dailyFields,forecast_days:"7",timezone:"auto",wind_speed_unit:"kmh",precipitation_unit:"mm"}).toString();let res=await fetch(url);if(!res.ok)throw new Error("Сервис погоды ответил: "+res.status);let data=await res.json();render(data)}catch(e){setStatus("Не удалось загрузить погоду. Проверь подключение к интернету и попробуй ещё раз.",true);console.error(e)}finally{document.body.classList.remove("loading")}}
+async function searchCity(q){if(!q.trim())return;setStatus("Ищем город…");$("searchBtn").disabled=true;try{let url="https://geocoding-api.open-meteo.com/v1/search?"+new URLSearchParams({name:q,count:8,language:"ru",format:"json"});let r=await fetch(url);if(!r.ok)throw new Error("Ошибка поиска");let data=await r.json();if(!data.results?.length){setStatus("Город не найден. Попробуй другое написание.",true);return}let item=data.results[0];state.lat=item.latitude;state.lon=item.longitude;state.city=[item.name,item.admin1,item.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(", ");await loadWeather()}catch(e){setStatus("Не удалось найти город. Проверь интернет.",true)}finally{$("searchBtn").disabled=false}}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();searchCity($("cityInput").value)});
+$("locBtn").addEventListener("click",()=>{if(!navigator.geolocation){setStatus("Геолокация не поддерживается браузером.",true);return}setStatus("Определяем местоположение…");navigator.geolocation.getCurrentPosition(async p=>{state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.city="Моё местоположение";await loadWeather()},()=>setStatus("Не удалось получить местоположение. Разреши доступ или найди город вручную.",true),{enableHighAccuracy:false,timeout:12000})});
+$("settingsBtn").addEventListener("click",()=>{$("themeSelect").value=state.settings.theme;$("unitSelect").value=state.settings.unit;$("settingsModal").classList.add("show")});
+$("closeSettings").addEventListener("click",()=>{$("settingsModal").classList.remove("show");localStorage.setItem("meteostation-settings",JSON.stringify(state.settings));if(state.weather)render(state.weather)});
+$("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))$("settingsModal").classList.remove("show")});
+$("themeSelect").addEventListener("change",e=>{state.settings.theme=e.target.value;if(state.weather)applyTheme(state.weather.current.is_day===1);else applyTheme(new Date().getHours()>=7&&new Date().getHours()<19)});
+$("unitSelect").addEventListener("change",e=>{state.settings.unit=e.target.value;if(state.weather)render(state.weather)});
+(async()=>{if(state.settings.theme!=="auto")applyTheme(new Date().getHours()>=7&&new Date().getHours()<19);else applyTheme(new Date().getHours()>=7&&new Date().getHours()<19);$("themeSelect").value=state.settings.theme;$("unitSelect").value=state.settings.unit;await loadWeather()})();
+</script>
+</body>
+</html>
