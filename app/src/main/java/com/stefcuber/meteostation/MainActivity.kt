@@ -113,5 +113,16 @@ class MainActivity : Activity() {
 
     class AppBridge(private val activity: MainActivity) {
         @JavascriptInterface fun requestLocation() { activity.runOnUiThread { activity.requestDeviceLocation() } }
+
+        @JavascriptInterface
+        fun updateWeatherLocation(lat: Double, lon: Double, city: String, language: String) {
+            activity.getSharedPreferences("meteostation", Context.MODE_PRIVATE).edit()
+                .putString("lat", lat.toString())
+                .putString("lon", lon.toString())
+                .putString("widget_city", city)
+                .putString("widget_language", language)
+                .apply()
+            WeatherWidgetProvider.requestRefresh(activity)
+        }
     }
 }
