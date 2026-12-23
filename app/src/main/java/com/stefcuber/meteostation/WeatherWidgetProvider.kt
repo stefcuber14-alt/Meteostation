@@ -1,128 +1,142 @@
 package com.stefcuber.meteostation
 
-import android.Manifest
-import android.app.Activity
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
-import android.content.pm.PackageManager
-import android.location.Location
-import android.location.LocationManager
-import android.os.Build
+import android.content.Intent
 import android.os.Bundle
-import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
+import android.view.View
+import android.widget.RemoteViews
 import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
 
-class MainActivity : Activity() {
-    private lateinit var web: WebView
-    private val requestCode = 41
+class WeatherWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { updateOne(context, manager, it) }
+        requestRefresh(context)
+    }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        createNotificationChannel()
-        scheduleWeatherChecks()
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        updateOne(context, manager, id)
+    }
 
-        web = WebView(this)
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.setGeolocationEnabled(true)
-        web.webViewClient = WebViewClient()
-        web.webChromeClient = object : WebChromeClient() {
-            override fun onGeolocationPermissionsShowPrompt(
-                origin: String?, callback: android.webkit.GeolocationPermissions.Callback?
-            ) {
-                callback?.invoke(origin, hasLocationPermission(), false)
+    companion object {
+        fun requestRefresh(context: Context) {
+            val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            val request = OneTimeWorkRequestBuilder<WeatherWidgetWorker>().setConstraints(constraints).build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "meteostation-widget-refresh", ExistingWorkPolicy.REPLACE, request
+            )
+        }
+
+        fun updateAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, WeatherWidgetProvider::class.java))
+            ids.forEach { updateOne(context, manager, it) }
+        }
+
+        private fun updateOne(context: Context, manager: AppWidgetManager, id: Int) {
+            val options = manager.getAppWidgetOptions(id)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            val layout = when {
+                width >= 250 && height >= 175 -> R.layout.widget_extra_large
+                width >= 175 && height >= 115 -> R.layout.widget_large
+                width >= 125 || height >= 85 -> R.layout.widget_medium
+                else -> R.layout.widget_compact
             }
-        }
-        web.addJavascriptInterface(AppBridge(this), "AndroidApp")
-        setContentView(web)
-        web.loadUrl("file:///android_asset/index.html")
+            val views = RemoteViews(context.packageName, layout)
+            val prefs = context.getSharedPreferences("meteostation", Context.MODE_PRIVATE)
+            val city = prefs.getString("widget_city", "MeteoStation") ?: "MeteoStation"
+            val language = prefs.getString("widget_language", "ru") ?: "ru"
+            val temp = prefs.getString("widget_temp", null)?.toDoubleOrNull()
+            val code = prefs.getString("widget_code", "0")?.toIntOrNull() ?: 0
 
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 42)
-        }
-    }
+            views.setTextViewText(R.id.widget_city, city)
+            views.setTextViewText(R.id.widget_temp, temp?.let { "${it.roundToInt()}°" } ?: "--°")
+            views.setTextViewText(R.id.widget_icon, weatherIcon(code))
+            views.setTextViewText(R.id.widget_condition, conditionText(code, language))
+            views.setTextViewText(R.id.widget_humidity, "💧 ${prefs.getString("widget_humidity", "--")}%")
+            val wind = prefs.getString("widget_wind", null)?.toDoubleOrNull()?.roundToInt()?.toString() ?: "--"
+            views.setTextViewText(R.id.widget_wind, "↗ $wind km/h")
 
-    private fun hasLocationPermission() =
-        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val min = prefs.getString("widget_min", null)?.toDoubleOrNull()?.roundToInt()
+            val max = prefs.getString("widget_max", null)?.toDoubleOrNull()?.roundToInt()
+            views.setTextViewText(R.id.widget_range, if (min != null && max != null) "$min° / $max°" else "")
+            views.setTextViewText(R.id.widget_sunrise, "☀ " + timeOnly(prefs.getString("widget_sunrise", "")))
+            views.setTextViewText(R.id.widget_sunset, "☾ " + timeOnly(prefs.getString("widget_sunset", "")))
 
-    private fun scheduleWeatherChecks() {
-        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-        val request = PeriodicWorkRequestBuilder<WeatherWorker>(15, TimeUnit.MINUTES)
-            .setConstraints(constraints).build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            "meteostation-weather-monitor", ExistingPeriodicWorkPolicy.UPDATE, request
-        )
-    }
-
-    fun requestDeviceLocation() {
-        val fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (!fine && !coarse) {
-            ActivityCompat.requestPermissions(this, arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ), requestCode)
-            return
-        }
-        readLastLocation()
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == this.requestCode) readLastLocation()
-    }
-
-    private fun readLastLocation() {
-        try {
-            val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
-            var best: Location? = null
-            for (provider in providers) {
-                if (lm.isProviderEnabled(provider)) {
-                    @Suppress("MissingPermission")
-                    val loc = lm.getLastKnownLocation(provider)
-                    if (loc != null && (best == null || loc.time > best!!.time)) best = loc
-                }
+            val updated = prefs.getLong("widget_updated", 0L)
+            val updatedText = if (updated > 0) SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(updated)) else ""
+            val openLabel = when (language) {
+                "de" -> "App öffnen"
+                "en" -> "Open app"
+                else -> "Открой приложение"
             }
-            if (best != null) {
-                getSharedPreferences("meteostation", MODE_PRIVATE).edit()
-                    .putString("lat", best!!.latitude.toString())
-                    .putString("lon", best!!.longitude.toString()).apply()
-                web.post {
-                    web.evaluateJavascript("setNativeLocation(${best!!.latitude},${best!!.longitude})", null)
-                }
-            } else {
-                web.post { web.evaluateJavascript("showLocationMessage('Не удалось получить последнее местоположение. Включите геолокацию и попробуйте ещё раз.')", null) }
+            views.setTextViewText(R.id.widget_updated, if (updatedText.isNotEmpty()) "Updated $updatedText" else openLabel)
+
+            views.setViewVisibility(R.id.widget_condition, if (layout == R.layout.widget_compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_humidity, if (layout == R.layout.widget_compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_wind, if (layout == R.layout.widget_compact) View.GONE else View.VISIBLE)
+            val detailed = layout == R.layout.widget_large || layout == R.layout.widget_extra_large
+            views.setViewVisibility(R.id.widget_range, if (detailed) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_sunrise, if (detailed) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_sunset, if (detailed) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_updated, if (layout == R.layout.widget_extra_large) View.VISIBLE else View.GONE)
+
+            val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            if (launchIntent != null) {
+                val pending = PendingIntent.getActivity(
+                    context, 0, launchIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                views.setOnClickPendingIntent(R.id.widget_root, pending)
             }
-        } catch (_: Exception) {
-            web.post { web.evaluateJavascript("showLocationMessage('Не удалось получить местоположение.')", null) }
+            manager.updateAppWidget(id, views)
         }
-    }
 
-    class AppBridge(private val activity: MainActivity) {
-        @JavascriptInterface fun requestLocation() { activity.runOnUiThread { activity.requestDeviceLocation() } }
+        private fun timeOnly(value: String?): String {
+            if (value.isNullOrBlank()) return "--:--"
+            return value.substringAfter('T', value).take(5)
+        }
 
-        @JavascriptInterface
-        fun updateWeatherLocation(lat: Double, lon: Double, city: String, language: String) {
-            activity.getSharedPreferences("meteostation", Context.MODE_PRIVATE).edit()
-                .putString("lat", lat.toString())
-                .putString("lon", lon.toString())
-                .putString("widget_city", city)
-                .putString("widget_language", language)
-                .apply()
-            WeatherWidgetProvider.requestRefresh(activity)
+        private fun weatherIcon(code: Int): String = when (code) {
+            0 -> "☀"
+            1, 2 -> "🌤"
+            3 -> "☁"
+            45, 48 -> "🌫"
+            in 51..67, in 80..82 -> "🌧"
+            in 71..77, 85, 86 -> "❄"
+            in 95..99 -> "⛈"
+            else -> "☁"
+        }
+
+        private fun conditionText(code: Int, language: String): String {
+            val index = when (code) {
+                0 -> 0
+                1, 2 -> 1
+                3 -> 2
+                45, 48 -> 3
+                in 51..67, in 80..82 -> 4
+                in 71..77, 85, 86 -> 5
+                in 95..99 -> 6
+                else -> 2
+            }
+            val labels = when (language) {
+                "de" -> listOf("Klar", "Teilweise bewölkt", "Bewölkt", "Nebel", "Regen", "Schnee", "Gewitter")
+                "en" -> listOf("Clear", "Partly cloudy", "Cloudy", "Fog", "Rain", "Snow", "Thunderstorm")
+                else -> listOf("Ясно", "Переменная облачность", "Облачно", "Туман", "Дождь", "Снег", "Гроза")
+            }
+            return labels[index]
         }
     }
 }
