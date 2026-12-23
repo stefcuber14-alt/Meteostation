@@ -64,6 +64,11 @@ class MainActivity : Activity() {
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             "meteostation-weather-monitor", ExistingPeriodicWorkPolicy.UPDATE, request
         )
+        val widgetRequest = PeriodicWorkRequestBuilder<WeatherWidgetWorker>(30, TimeUnit.MINUTES)
+            .setConstraints(constraints).build()
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "meteostation-widget-refresh-periodic", ExistingPeriodicWorkPolicy.UPDATE, widgetRequest
+        )
     }
 
     fun requestDeviceLocation() {
@@ -113,5 +118,16 @@ class MainActivity : Activity() {
 
     class AppBridge(private val activity: MainActivity) {
         @JavascriptInterface fun requestLocation() { activity.runOnUiThread { activity.requestDeviceLocation() } }
+
+        @JavascriptInterface
+        fun updateWeatherLocation(lat: Double, lon: Double, city: String, language: String) {
+            activity.getSharedPreferences("meteostation", Context.MODE_PRIVATE).edit()
+                .putString("lat", lat.toString())
+                .putString("lon", lon.toString())
+                .putString("widget_city", city)
+                .putString("widget_language", language)
+                .apply()
+            WeatherWidgetProvider.requestRefresh(activity)
+        }
     }
 }
