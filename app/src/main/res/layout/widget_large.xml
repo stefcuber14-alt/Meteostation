@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_background">
+    <TextView
+        android:id="@+id/widget_city"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="MeteoStation"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/widget_temp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="--°"
+            android:textColor="#FFFFFF"
+            android:textSize="38sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/widget_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="☀"
+            android:textColor="#FFFFFF"
+            android:textSize="32sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/widget_condition" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Weather" android:textColor="#D8E5F5" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/widget_humidity" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="💧 --%" android:textColor="#D8E5F5" android:textSize="12sp" />
+        <TextView android:id="@+id/widget_wind" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="↗ -- km/h" android:textColor="#D8E5F5" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/widget_range" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="--° / --°" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/widget_sunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="☀ --:--" android:textColor="#F6D68A" android:textSize="12sp" />
+        <TextView android:id="@+id/widget_sunset" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☾ --:--" android:textColor="#F3B4A1" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/widget_updated" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#AFC0D5" android:textSize="10sp" />
+</LinearLayout>
