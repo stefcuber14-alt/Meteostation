@@ -64,6 +64,11 @@ class MainActivity : Activity() {
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             "meteostation-weather-monitor", ExistingPeriodicWorkPolicy.UPDATE, request
         )
+        val widgetRequest = PeriodicWorkRequestBuilder<WeatherWidgetWorker>(30, TimeUnit.MINUTES)
+            .setConstraints(constraints).build()
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "meteostation-widget-refresh-periodic", ExistingPeriodicWorkPolicy.UPDATE, widgetRequest
+        )
     }
 
     fun requestDeviceLocation() {
